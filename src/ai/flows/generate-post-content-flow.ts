@@ -7,8 +7,7 @@
  * - GeneratePostContentOutput - The return type for the generatePostContent function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const GeneratePostContentInputSchema = z.object({
   title: z.string().describe('The title of the blog post for which to generate content.'),
@@ -24,59 +23,6 @@ const GeneratePostContentOutputSchema = z.object({
 });
 export type GeneratePostContentOutput = z.infer<typeof GeneratePostContentOutputSchema>;
 
-export async function generatePostContent(input: GeneratePostContentInput): Promise<GeneratePostContentOutput> {
-  return generatePostContentFlow(input);
+export async function generatePostContent(_input: GeneratePostContentInput): Promise<GeneratePostContentOutput> {
+  throw new Error('AI generation is temporarily disabled. Edit the post manually.');
 }
-
-const prompt = ai.definePrompt({
-  name: 'generatePostContentPrompt',
-  input: {schema: GeneratePostContentInputSchema},
-  output: {schema: GeneratePostContentOutputSchema},
-  prompt: `You are an expert blog content writer.
-Given the blog post title, and optional topic, keywords, and desired length, generate engaging and informative content.
-
-Title: {{{title}}}
-{{#if topic}}
-Topic: {{{topic}}}
-{{/if}}
-{{#if keywords}}
-Keywords:
-{{#each keywords}}
-- {{{this}}}
-{{/each}}
-{{/if}}
-Desired Length: {{{length}}}
-
-{{#ifEquals outputFormat "markdown_basic"}}
-Please format the output using basic Markdown (headings, paragraphs, lists, bold, italics).
-{{else}}
-Please provide the content as plain text.
-{{/ifEquals}}
-
-Focus on clarity, good structure, and providing value to the reader.
-`,
-});
-
-const generatePostContentFlow = ai.defineFlow(
-  {
-    name: 'generatePostContentFlow',
-    inputSchema: GeneratePostContentInputSchema,
-    outputSchema: GeneratePostContentOutputSchema,
-  },
-  async (input: GeneratePostContentInput): Promise<GeneratePostContentOutput> => {
-    try {
-      const result = await prompt(input);
-      if (!result || !result.output) { 
-        console.error('[generatePostContentFlow] AI prompt executed but returned null/undefined output or result.');
-        return { content: "AI content generation failed: No output from model. Check API key and server logs." };
-      }
-      return result.output; 
-    } catch (error: any) {
-      console.error('[generatePostContentFlow] Error during AI prompt execution:', error.message);
-      if (error.message && error.message.includes("reading 'hash'")) {
-        console.error('[generatePostContentFlow] This specific error often indicates a missing or invalid API key for the AI service, or a deeper initialization issue.');
-      }
-      return { content: `AI content generation failed. Please check server logs. Error: ${error.message}` };
-    }
-  }
-);

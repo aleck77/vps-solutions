@@ -246,6 +246,9 @@ export default function NewPostPage() {
     <div className="container mx-auto py-10">
       <Card className="max-w-3xl mx-auto shadow-lg">
         <CardHeader>
+          <p role="status" className="text-sm text-muted-foreground">
+            AI generation is temporarily disabled. You can still write your post and add an image URL manually.
+          </p>
           <div className="flex justify-between items-center mb-4">
             <Button variant="outline" size="sm" asChild>
               <Link href="/admin/posts" className="flex items-center">
@@ -258,7 +261,7 @@ export default function NewPostPage() {
             <PlusCircle className="h-7 w-7 mr-3 text-accent" />
             Create New Blog Post
           </CardTitle>
-          <CardDescription>Fill in the details below to add a new post to the blog. Use AI helpers for title, content and image generation.</CardDescription>
+          <CardDescription>Fill in the details below to add a new post to the blog.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4 mb-8 p-4 border rounded-lg shadow-sm bg-muted/30">
@@ -277,7 +280,7 @@ export default function NewPostPage() {
               <Button 
                 type="button" 
                 onClick={handleGenerateTitles} 
-                disabled={isGeneratingTitles || !topicForTitle.trim() || isPendingSubmit}
+                disabled
                 variant="outline"
                 className="bg-accent/10 hover:bg-accent/20 border-accent/30"
               >
@@ -373,7 +376,7 @@ export default function NewPostPage() {
                       />
                     </FormControl>
                      <FormDescription>
-                      Final image URL. Generate with AI then upload, or paste a URL directly.
+                      Paste the image URL directly.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -395,7 +398,7 @@ export default function NewPostPage() {
                   <Button 
                     type="button" 
                     onClick={handleGenerateImage} 
-                    disabled={isGeneratingImage || !imagePrompt.trim() || isPendingSubmit || isUploadingImage}
+                    disabled
                     variant="outline"
                     className="bg-accent/10 hover:bg-accent/20 border-accent/30"
                   >
@@ -549,7 +552,7 @@ export default function NewPostPage() {
                 <Button 
                   type="button" 
                   onClick={handleGenerateContent} 
-                  disabled={isGeneratingContent || !(aiContentTopic.trim() || form.getValues('title').trim()) || isPendingSubmit}
+                  disabled
                   variant="outline"
                   size="sm"
                   className="bg-accent/10 hover:bg-accent/20 border-accent/30 w-full sm:w-auto"

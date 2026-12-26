@@ -7,8 +7,7 @@
  * - GeneratePostTitleOutput - The return type for the generatePostTitle function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const GeneratePostTitleInputSchema = z.object({
   topic: z.string().describe('The main topic or subject for the blog post.'),
@@ -22,49 +21,6 @@ const GeneratePostTitleOutputSchema = z.object({
 });
 export type GeneratePostTitleOutput = z.infer<typeof GeneratePostTitleOutputSchema>;
 
-export async function generatePostTitle(input: GeneratePostTitleInput): Promise<GeneratePostTitleOutput> {
-  return generatePostTitleFlow(input);
+export async function generatePostTitle(_input: GeneratePostTitleInput): Promise<GeneratePostTitleOutput> {
+  throw new Error('AI generation is temporarily disabled. Edit the post manually.');
 }
-
-const prompt = ai.definePrompt({
-  name: 'generatePostTitlePrompt',
-  input: {schema: GeneratePostTitleInputSchema},
-  output: {schema: GeneratePostTitleOutputSchema},
-  prompt: `You are an expert blog post title generator.
-Given the following topic and optional keywords, generate {{count}} compelling and SEO-friendly blog post titles.
-
-Topic: {{{topic}}}
-{{#if keywords}}
-Keywords:
-{{#each keywords}}
-- {{{this}}}
-{{/each}}
-{{/if}}
-
-Return the titles as a list of strings.
-`,
-});
-
-const generatePostTitleFlow = ai.defineFlow(
-  {
-    name: 'generatePostTitleFlow',
-    inputSchema: GeneratePostTitleInputSchema,
-    outputSchema: GeneratePostTitleOutputSchema,
-  },
-  async (input: GeneratePostTitleInput): Promise<GeneratePostTitleOutput> => {
-    try {
-      const result = await prompt(input);
-      if (!result || !result.output) { 
-        console.error('[generatePostTitleFlow] AI prompt executed but returned null/undefined output or result.');
-        return { titles: ["AI title generation failed: No output from model. Check API key and server logs."] };
-      }
-      return result.output; 
-    } catch (error: any) {
-      console.error('[generatePostTitleFlow] Error during AI prompt execution:', error.message);
-      if (error.message && error.message.includes("reading 'hash'")) {
-        console.error('[generatePostTitleFlow] This specific error often indicates a missing or invalid API key for the AI service, or a deeper initialization issue.');
-      }
-      return { titles: [`AI title generation failed. Please check server logs. Error: ${error.message}`] };
-    }
-  }
-);

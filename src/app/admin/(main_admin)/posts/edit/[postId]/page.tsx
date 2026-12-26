@@ -343,6 +343,9 @@ export default function EditPostPage() {
     <div className="container mx-auto py-10">
       <Card className="max-w-3xl mx-auto shadow-lg">
         <CardHeader>
+          <p role="status" className="text-sm text-muted-foreground">
+            AI generation is temporarily disabled. You can still write your post and add an image URL manually.
+          </p>
           <div className="flex justify-between items-center mb-4">
             <Button variant="outline" size="sm" asChild>
               <Link href="/admin/posts" className="flex items-center">
@@ -355,7 +358,7 @@ export default function EditPostPage() {
             <Save className="h-7 w-7 mr-3 text-accent" />
             Edit Blog Post
           </CardTitle>
-          <CardDescription>Update the details of the blog post below. Use AI helpers for title, content and image.</CardDescription>
+          <CardDescription>Update the details of the blog post below.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4 mb-8 p-4 border rounded-lg shadow-sm bg-muted/30">
@@ -374,7 +377,7 @@ export default function EditPostPage() {
               <Button 
                 type="button" 
                 onClick={handleGenerateTitles} 
-                disabled={isGeneratingTitles || !topicForTitle.trim() || isPendingSubmit}
+                disabled
                 variant="outline"
                 className="bg-accent/10 hover:bg-accent/20 border-accent/30"
               >
@@ -457,7 +460,7 @@ export default function EditPostPage() {
                         disabled={isPendingSubmit || isGeneratingImage || isUploadingImage}
                       />
                     </FormControl>
-                    <FormDescription>Final image URL. Generate with AI then upload, or paste a URL directly.</FormDescription>
+                    <FormDescription>Paste the image URL directly.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -478,7 +481,7 @@ export default function EditPostPage() {
                   <Button 
                     type="button" 
                     onClick={handleGenerateImage} 
-                    disabled={isGeneratingImage || !imagePrompt.trim() || isPendingSubmit || isUploadingImage}
+                    disabled
                     variant="outline"
                     className="bg-accent/10 hover:bg-accent/20 border-accent/30"
                   >
@@ -611,7 +614,7 @@ export default function EditPostPage() {
                 <Button 
                   type="button" 
                   onClick={handleGenerateContent} 
-                  disabled={isGeneratingContent || !(aiContentTopic.trim() || form.getValues('title').trim()) || isPendingSubmit}
+                  disabled
                   variant="outline" 
                   size="sm" 
                   className="bg-accent/10 hover:bg-accent/20 border-accent/30 w-full sm:w-auto"
